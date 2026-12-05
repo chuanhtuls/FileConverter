@@ -633,6 +633,7 @@
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
     <ConversionPreset Name="To Pdf" OutputType="Pdf" IsDefaultSettings="true">
+        <InputTypes>pdf</InputTypes>
         <InputTypes>xcf</InputTypes>
         <InputTypes>doc</InputTypes>
         <InputTypes>docx</InputTypes>

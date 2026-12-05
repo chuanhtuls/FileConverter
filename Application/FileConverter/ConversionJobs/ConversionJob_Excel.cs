@@ -115,7 +115,12 @@ namespace FileConverter.ConversionJobs
             this.document = null;
 
             this.ReleaseOfficeApplicationInstanceIfNeeded();
-            
+
+            if (this.ConversionPreset.OutputType == OutputType.Pdf)
+            {
+                PdfCompressor.Compress(this.intermediateFilePath, this.intermediateFilePath, this.ConversionPreset);
+            }
+
             if (this.pdf2ImageConversionJob != null)
             {
                 if (!System.IO.File.Exists(this.intermediateFilePath))
