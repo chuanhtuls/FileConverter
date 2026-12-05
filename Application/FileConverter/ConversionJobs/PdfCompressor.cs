@@ -27,7 +27,7 @@ namespace FileConverter.ConversionJobs
 
             string arguments =
                 "-dSAFER -dBATCH -dNOPAUSE -dQUIET -sDEVICE=pdfwrite -dCompatibilityLevel=1.5 " +
-                "-dPDFSETTINGS=/ebook -dAutoRotatePages=/None " +
+                "-dPDFSETTINGS=/ebook -dAutoRotatePages=/None -dFastWebView=true " +
                 $"-dDownsampleColorImages=true -dColorImageResolution={dpi} -dColorImageDownsampleThreshold=1.0 " +
                 $"-dDownsampleGrayImages=true -dGrayImageResolution={dpi} -dGrayImageDownsampleThreshold=1.0 " +
                 $"\"-sOutputFile={tempPath.Replace("%", "%%")}\" \"{inputPath}\"";
