@@ -6,8 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
-      - run: msbuild Application\FileConverter\FileConverter.csproj /restore /p:Configuration=Release /p:Platform=x64 "/p:SolutionDir=${{ github.workspace }}\\"
+      - run: msbuild Installer\Installer.wixproj /restore /p:Configuration=Release /p:Platform=x64 "/p:SolutionDir=${{ github.workspace }}\\"
       - uses: actions/upload-artifact@v4
         with:
-          name: FileConverter
-          path: Application/FileConverter/bin/x64/Release/
+          name: FileConverter-setup
+          path: Installer/bin/x64/Release/**/*.msi
+          if-no-files-found: error
+          retention-days: 90
