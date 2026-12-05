@@ -546,6 +546,9 @@ namespace FileConverter
 
                 // Documents
                 case OutputType.Pdf:
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.PdfDpi, "150");
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.ImageQuality, "85");
+                    this.InitializeSettingsValue(ConversionPreset.ConversionSettingKeys.ImageScale, "1");
                     break;
 
                 default:
@@ -610,6 +613,7 @@ namespace FileConverter
             public const string ImageRotation = "ImageRotation";
             public const string ImageClampSizePowerOf2 = "ImageClampSizePowerOf2";
             public const string ImageMaximumSize = "ImageMaximumSize";
+            public const string PdfDpi = "PdfDpi";
             public const string VideoQuality = "VideoQuality";
             public const string VideoEncodingSpeed = "VideoEncodingSpeed";
             public const string VideoScale = "VideoScale";

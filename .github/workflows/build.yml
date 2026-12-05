@@ -1,0 +1,13 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild Application\FileConverter\FileConverter.csproj /restore /p:Configuration=Release /p:Platform=x64 "/p:SolutionDir=${{ github.workspace }}\\"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileConverter
+          path: Application/FileConverter/bin/x64/Release/

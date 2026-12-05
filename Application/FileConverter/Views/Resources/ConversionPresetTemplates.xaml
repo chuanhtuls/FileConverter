@@ -615,6 +615,40 @@
         </Grid>
     </DataTemplate>
 
+    <DataTemplate x:Key="PdfSettingsDataTemplate" DataType="{x:Type fileConverter:ConversionPreset}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="60"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <!--DPI-->
+            <Label Content="DPI :" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+            <Slider x:Name="DpiSlider" Grid.Row="0" Grid.Column="1" Value="{Binding Settings, ConverterParameter=PdfDpi|System.Double, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" Margin="0,5,0,0" VerticalAlignment="Top" AutoToolTipPlacement="TopLeft" IsSnapToTickEnabled="True" Minimum="72" Maximum="600" TickPlacement="BottomRight" Ticks="72 96 120 150 200 250 300 400 600" Foreground="{DynamicResource MainDarkBrush}"/>
+            <Label Grid.Row="0" Grid.Column="2" Content="{Binding ElementName=DpiSlider, Path=Value}"/>
+            <!--Quality-->
+            <Label Content="{x:Static project:Resources.Quality}" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+            <Slider x:Name="PdfQualitySlider" Grid.Row="1" Grid.Column="1" Value="{Binding Settings, ConverterParameter=ImageQuality|System.Double, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" Margin="0,5,0,0" VerticalAlignment="Top" AutoToolTipPlacement="TopLeft" IsSnapToTickEnabled="True" Minimum="5" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="15" TickPlacement="BottomRight" Foreground="{DynamicResource MainDarkBrush}"/>
+            <Label Grid.Row="1" Grid.Column="2" Content="{Binding ElementName=PdfQualitySlider, Path=Value}"/>
+            <!--Scale-->
+            <Label Content="{x:Static project:Resources.Scale}" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right"/>
+            <Slider x:Name="PdfScaleSlider" Grid.Row="2" Grid.Column="1" Value="{Binding Settings, ConverterParameter=ImageScale|System.Double, ConverterCulture={x:Static globalization:CultureInfo.InvariantCulture}, Converter={StaticResource ConversionSettingsToValueType}, Mode=TwoWay}" Margin="0,5,0,0" VerticalAlignment="Top" IsSnapToTickEnabled="True" Minimum="0.25" Maximum="4" TickPlacement="BottomRight" Ticks="0.25 0.5 0.75 1 1.25 1.5 2 3 4" Foreground="{DynamicResource MainDarkBrush}"/>
+            <Label Grid.Row="2" Grid.Column="2">
+                <Label.Content>
+                    <MultiBinding Converter="{StaticResource FormatStringConverter}" Mode="OneWay">
+                        <MultiBinding.ConverterParameter>{0:P0}</MultiBinding.ConverterParameter>
+                        <Binding ElementName="PdfScaleSlider" Path="Value" Mode="OneWay"/>
+                    </MultiBinding>
+                </Label.Content>
+            </Label>
+        </Grid>
+    </DataTemplate>
+
     <Style x:Key="OutputTypeSelectorStyle" TargetType="{x:Type ContentControl}">
         <Setter Property="ContentTemplate" Value="{StaticResource EmptyDataTemplate}"/>
         <Style.Triggers>
@@ -647,6 +681,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Ogv">
                 <Setter Property="ContentTemplate" Value="{StaticResource OgvSettingsDataTemplate}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding OutputType}" Value="Pdf">
+                <Setter Property="ContentTemplate" Value="{StaticResource PdfSettingsDataTemplate}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding OutputType}" Value="Png">
                 <Setter Property="ContentTemplate" Value="{StaticResource PngSettingsDataTemplate}"/>

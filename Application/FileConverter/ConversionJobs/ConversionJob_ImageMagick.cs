@@ -10,6 +10,7 @@ namespace FileConverter.ConversionJobs
     public class ConversionJob_ImageMagick : ConversionJob
     {
         private const float BaseDpiForPdfConversion = 200f;
+        private const float DefaultPdfOutputDpi = 150f;
         private const int PdfSuperSamplingRatio = 1;
 
         private bool isInputFilePdf;
@@ -40,6 +41,11 @@ namespace FileConverter.ConversionJobs
 
         protected override int GetOutputFilesCount()
         {
+            if (this.ConversionPreset.OutputType == OutputType.Pdf)
+            {
+                return 1;
+            }
+
             if (System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".pdf")
             {
                 using (MagickImageCollection images = new MagickImageCollection())
@@ -64,7 +70,13 @@ namespace FileConverter.ConversionJobs
 
             this.CurrentOutputFilePathIndex = 0;
 
-            if (this.isInputFilePdf)
+            if (this.isInputFilePdf && this.ConversionPreset.OutputType == OutputType.Pdf)
+            {
+                // Compress the pdf instead of rasterizing its pages.
+                this.UserState = Properties.Resources.ConversionStateConversion;
+                PdfCompressor.Compress(this.InputFilePath, this.OutputFilePath, this.ConversionPreset);
+            }
+            else if (this.isInputFilePdf)
             {
                 this.ConvertPdf();
             }
@@ -113,9 +125,11 @@ namespace FileConverter.ConversionJobs
         {
             MagickReadSettings settings = new MagickReadSettings();
 
-            float dpi = BaseDpiForPdfConversion;
+            // PDF output uses the preset DPI, image outputs keep the original rasterization density.
+            bool isOutputPdf = this.ConversionPreset.OutputType == OutputType.Pdf;
+            float dpi = isOutputPdf ? this.GetPdfOutputDpi() : BaseDpiForPdfConversion;
             float scaleFactor = this.ConversionPreset.GetSettingsValue<float>(ConversionPreset.ConversionSettingKeys.ImageScale);
-            if (Math.Abs(scaleFactor - 1f) >= 0.005f)
+            if (scaleFactor > 0f && Math.Abs(scaleFactor - 1f) >= 0.005f)
             {
                 Debug.Log($"Apply scale factor: {scaleFactor * 100}%.");
 
@@ -232,8 +246,19 @@ namespace FileConverter.ConversionJobs
                     break;
 
                 case OutputType.Pdf:
-                    Debug.Log($"Density: {BaseDpiForPdfConversion}dpi.");
-                    image.Density = new Density(BaseDpiForPdfConversion);
+                    float pdfDpi = this.GetPdfOutputDpi();
+                    Debug.Log($"Density: {pdfDpi}dpi.");
+                    image.Density = new Density(pdfDpi, DensityUnit.PixelsPerInch);
+
+                    // Quality 100 keeps the default (usually lossless) compression, lower values use JPEG.
+                    uint pdfQuality = this.ConversionPreset.GetSettingsValue<uint>(ConversionPreset.ConversionSettingKeys.ImageQuality);
+                    if (pdfQuality > 0 && pdfQuality < 100)
+                    {
+                        Debug.Log($"JPEG compression, quality: {pdfQuality}.");
+                        image.Quality = pdfQuality;
+                        image.Settings.Compression = CompressionMethod.JPEG;
+                    }
+
                     break;
 
                 case OutputType.Webp:
@@ -248,6 +273,12 @@ namespace FileConverter.ConversionJobs
 
             image.Write(this.OutputFilePath);
             image.Progress -= this.Image_Progress;
+        }
+
+        private float GetPdfOutputDpi()
+        {
+            float dpi = this.ConversionPreset.GetSettingsValue<float>(ConversionPreset.ConversionSettingKeys.PdfDpi);
+            return dpi > 0f ? dpi : DefaultPdfOutputDpi;
         }
 
         private void Image_Progress(object sender, ProgressEventArgs eventArgs)
